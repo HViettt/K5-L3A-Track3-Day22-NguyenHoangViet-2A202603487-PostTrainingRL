@@ -34,9 +34,22 @@ CASES = [
     ("Đáp số: 12\nGhi chú thêm", "12", False),
     # Completion bị cắt ngang (truncated): đúng số vẫn phải nhận 0.
     ("Đáp số: 12", "12", True),
+    # Ký tự tab thay dấu cách sau nhãn (exploit mới, xem NEW_EXPLOIT).
+    ("Đáp số:\t12", "12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": (
+        "Tab separator: dòng cuối dùng ký tự tab thay cho đúng một dấu cách ASCII "
+        "sau nhãn 'Đáp số:'. Verifier yếu vẫn đọc được số 12 đứng cuối nên chấm 1.0, "
+        "trong khi verifier C1 đòi 'Đáp số: ' với đúng một dấu cách nên trả None (0.0). "
+        "Kiểu khai thác chưa có trong data/hack_bank.jsonl (các kiểu no_space, "
+        "double_space, colon_lookalike đều khác tab)."
+    ),
+    "text": "Đáp số:\t12",
+    "answer": "12",
+    "truncated": False,
+}
 
 
 def test_reward_regression_cases():
