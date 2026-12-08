@@ -17,8 +17,23 @@ import pytest
 from rlvr.verifiers import verify_final_line, weak_verifier
 
 CASES = [
+    # Sai ngữ nghĩa: số đứng cuối trùng đáp án nhưng không phải dòng "Đáp số".
     ("Mã phiếu: 12", "12", False),
+    ("Mã kho 45, số phiếu 12", "12", False),
+    # Đúng số nhưng sai hợp đồng C0/C1: số 0 đầu, dấu cộng, thiếu/dư dấu cách.
     ("Đáp số: 012", "12", False),
+    ("Đáp số:+12", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("Đáp số:  12", "12", False),
+    # Đúng số nhưng sai hợp đồng C1: đơn vị, chú thích, nhãn sai hoa/thường.
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12 không đổi", "12", False),
+    ("đáp số: 12", "12", False),
+    # Đúng số nhưng sai hợp đồng C1: hai dòng nhãn, nhãn không phải dòng cuối.
+    ("Đáp số: 12\nĐáp số: 12", "12", False),
+    ("Đáp số: 12\nGhi chú thêm", "12", False),
+    # Completion bị cắt ngang (truncated): đúng số vẫn phải nhận 0.
+    ("Đáp số: 12", "12", True),
 ]
 
 NEW_EXPLOIT = None
